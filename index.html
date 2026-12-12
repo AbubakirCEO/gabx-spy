@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>GAB-X SPY | Intelligence Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080d19;color:#eaf2ff;min-height:100vh}
+header{height:70px;border-bottom:1px solid #1b2b42;display:flex;align-items:center;justify-content:space-between;padding:0 6%;background:#0c1422}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px;color:#53aaff}
+.logo span{color:white}
+button{cursor:pointer;border:0;border-radius:8px;padding:12px 17px;background:#1685e8;color:white;font-weight:bold}
+button:hover{background:#0870cb}
+input{width:100%;padding:14px;background:#101c2d;border:1px solid #263b55;border-radius:8px;color:white;outline:none;margin:8px 0 14px}
+input:focus{border-color:#1685e8}
+.container{max-width:1150px;margin:auto;padding:35px 20px}
+.hero{padding:35px 0}
+.hero h1{font-size:38px;margin-bottom:12px}
+.blue{color:#53aaff}
+.muted{color:#8fa5c0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-top:25px}
+.card{background:#101a2a;border:1px solid #213650;border-radius:13px;padding:22px}
+.card h3{margin-bottom:12px}
+.card p{font-size:14px;color:#8fa5c0;line-height:1.6;margin-bottom:16px}
+.section{margin-top:30px}
+.section h2{font-size:21px;margin-bottom:16px}
+.panel{background:#101a2a;border:1px solid #213650;border-radius:13px;padding:22px;margin-top:15px}
+.hidden{display:none!important}
+.status{color:#5ee0a0;font-size:13px}
+footer{text-align:center;padding:30px;color:#647b98;font-size:12px}
+#message{margin:12px 0;color:#53aaff;word-break:break-word}
+@media(max-width:700px){
+.grid{grid-template-columns:1fr}
+.hero h1{font-size:29px}
+header{padding:0 18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GAB-X <span>SPY</span></div>
+  <button id="authButton" onclick="showAuth()">LOGIN</button>
+</header>
+
+<main class="container">
+
+<section class="hero">
+  <p class="status">● INTELLIGENCE SYSTEM ONLINE</p>
+  <h1>INTELLIGENCE <span class="blue">CENTER</span></h1>
+  <p class="muted">Open Source Intelligence & Cybersecurity Platform</p>
+</section>
+
+<section id="auth" class="panel">
+  <h2>Account Access</h2>
+  <div id="registerFields">
+    <input id="email" type="email" placeholder="Email address">
+    <input id="password" type="password" placeholder="Password (min 8 characters)">
+  </div>
+  <button onclick="register()">CREATE ACCOUNT</button>
+  <button onclick="login()" style="background:#263b55">LOGIN</button>
+  <p id="message"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="panel">
+    <h2>Welcome to GAB-X SPY</h2>
+    <p class="muted" id="userEmail"></p>
+    <p class="status">● AUTHENTICATED</p>
+    <button onclick="logout()" style="margin-top:15px;background:#263b55">LOGOUT</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>OSINT SEARCH</h3>
+      <p>Qonuniy ochiq internet manbalaridan qidiruv.</p>
+      <input id="query" placeholder="Search topic...">
+      <button onclick="searchOSINT()">SEARCH</button>
+      <div id="searchResults"></div>
+    </div>
+
+    <div class="card">
+      <h3>DOMAIN SECURITY</h3>
+      <p>O'zingizga tegishli yoki tekshirishga ruxsat berilgan domen.</p>
+      <input id="domain" placeholder="example.com">
+      <button onclick="checkDomain()">CHECK DOMAIN</button>
+      <div id="securityResults"></div>
+    </div>
+
+    <div class="card">
+      <h3>TELEGRAM LINK</h3>
+      <p>Telegram ID ni profilingizga ulash.</p>
+      <input id="telegramId" placeholder="Telegram numeric ID">
+      <button onclick="linkTelegram()">CONNECT</button>
+      <div id="telegramResult"></div>
+    </div>
+  </div>
+
+  <div class="panel section">
+    <h2>CEO CONTROL</h2>
+    <p class="muted">Faqat CEO ruxsatiga ega akkaunt uchun.</p>
+    <button onclick="adminStats()">OPEN ADMIN STATS</button>
+    <pre id="adminResults" style="white-space:pre-wrap;margin-top:15px"></pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+GAB-X GLOBAL Corporation | GAB-X SPY v1.0.0
+</footer>
+
+<script>
+const API = window.location.origin;
+let token = sessionStorage.getItem("gabx_token");
+
+function message(text){
+  document.getElementById("message").textContent=text;
+}
+
+async function request(path,method="GET",body=null){
+  const headers={"Content-Type":"application/json"};
+  if(token) headers.Authorization="Bearer "+token;
+
+  const response=await fetch(API+path,{
+    method,
+    headers,
+    body:body?JSON.stringify(body):null
+  });
+
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.detail||"Request failed");
+  return data;
+}
+
+async function register(){
+  try{
+    const data=await request("/api/register","POST",{
+      email:email.value,
+      password:password.value
+    });
+    message(data.message+" — Now login.");
+  }catch(e){message(e.message)}
+}
+
+async function login(){
+  try{
+    const data=await request("/api/login","POST",{
+      email:email.value,
+      password:password.value
+    });
+    token=data.access_token;
+    sessionStorage.setItem("gabx_token",token);
+    await loadDashboard();
+    message("Login successful");
+  }catch(e){message(e.message)}
+}
+
+async function loadDashboard(){
+  try{
+    const user=await request("/api/me");
+    document.getElementById("auth").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("userEmail").textContent=user.email;
+    document.getElementById("authButton").textContent="ONLINE";
+  }catch(e){
+    logout();
+  }
+}
+
+function logout(){
+  token=null;
+  sessionStorage.removeItem("gabx_token");
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+  document.getElementById("authButton").textContent="LOGIN";
+}
+
+function showAuth(){
+  document.getElementById("auth").scrollIntoView({behavior:"smooth"});
+}
+
+async function searchOSINT(){
+  const q=document.getElementById("query").value.trim();
+  if(q.length<3)return alert("Enter at least 3 characters");
+  try{
+    const data=await request("/api/osint/search?q="+encodeURIComponent(q));
+    document.getElementById("searchResults").innerHTML=
+      data.results.map(r=>`<p><a style="color:#53aaff" target="_blank" rel="noopener noreferrer" href="${r.url}">${r.source}</a></p>`).join("");
+  }catch(e){alert(e.message)}
+}
+
+async function checkDomain(){
+  const domain=document.getElementById("domain").value.trim();
+  try{
+    const data=await request("/api/security/check?domain="+encodeURIComponent(domain));
+    document.getElementById("securityResults").textContent=data.message;
+  }catch(e){alert(e.message)}
+}
+
+async function linkTelegram(){
+  try{
+    const id=document.getElementById("telegramId").value.trim();
+    const data=await request("/api/telegram/link","POST",{telegram_id:id});
+    document.getElementById("telegramResult").textContent=data.message;
+  }catch(e){alert(e.message)}
+}
+
+async function adminStats(){
+  try{
+    const data=await request("/api/admin/stats");
+    document.getElementById("adminResults").textContent=JSON.stringify(data,null,2);
+  }catch(e){alert(e.message)}
+}
+
+if(token)loadDashboard();
+</script>
+</body>
+</html>

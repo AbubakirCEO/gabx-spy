@@ -1,0 +1,28 @@
+
+services:
+  - type: web
+    name: gab-x-spy
+    runtime: python
+    plan: free
+    region: frankfurt
+
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+
+    healthCheckPath: /health
+
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: PYTHON_VERSION
+        value: 3.12.8
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: BOT_TOKEN
+        sync: false
+
+      - key: CEO_ID
+        sync: false

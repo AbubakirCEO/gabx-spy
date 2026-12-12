@@ -1,0 +1,11 @@
+
+fastapi
+uvicorn[standard]
+sqlalchemy
+pwdlib[argon2]
+python-jose[cryptography]
+python-multipart
+email-validator
+httpx
+python-telegram-bot
+dnspython
